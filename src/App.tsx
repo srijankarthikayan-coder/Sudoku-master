@@ -204,7 +204,8 @@ export default function App() {
   }, [stats]);
 
   // Start new game
-  const startNewGame = useCallback((diff: Difficulty = difficulty) => {
+  const startNewGame = useCallback((diff: Difficulty) => {
+    setDifficulty(diff);
     const { puzzle, solution: sol } = generatePuzzle(diff);
     setInitialBoard(puzzle.map(row => [...row]));
     setBoard(puzzle.map(row => [...row]));
@@ -217,9 +218,9 @@ export default function App() {
     setIsGameOver(false);
     setIsWon(false);
     setHistory([]);
-    setDifficulty(diff);
-  }, [difficulty]);
+  }, []);
 
+  // Initial load on mount
   useEffect(() => {
     startNewGame('medium');
   }, [startNewGame]);
@@ -428,19 +429,19 @@ export default function App() {
   return (
     <div className="min-h-screen flex flex-col items-center justify-between p-2 sm:p-4 md:p-6 max-w-5xl mx-auto overflow-x-hidden">
       {/* Top Header */}
-      <header className="w-full flex items-center justify-between py-2.5 px-3 md:px-6 bg-white/80 backdrop-blur-md rounded-2xl shadow-sm border border-slate-100 mb-2 sm:mb-4">
+      <header className="w-full flex items-center justify-between py-2.5 px-3 md:px-6 bg-white/90 backdrop-blur-md rounded-2xl shadow-sm border border-slate-100 mb-2 sm:mb-3">
         <div className="flex items-center gap-2.5">
           <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-500 to-rose-500 flex items-center justify-center text-white shadow-md shadow-indigo-500/20">
             <Sparkles className="w-4 h-4" />
           </div>
           <div>
             <h1 className="text-lg md:text-xl font-bold tracking-tight text-slate-800">Sudoku Master</h1>
-            <p className="text-[11px] text-slate-500 font-medium hidden sm:block">Playful & Clean Daily Puzzles</p>
+            <p className="text-[11px] text-slate-500 font-medium capitalize">{difficulty} Puzzle</p>
           </div>
         </div>
 
         <div className="flex items-center gap-2">
-          {/* Difficulty Selector */}
+          {/* Desktop Difficulty Selector */}
           <div className="hidden sm:flex items-center bg-slate-100 p-1 rounded-xl text-xs font-semibold">
             {(['easy', 'medium', 'hard'] as Difficulty[]).map(d => (
               <button
@@ -448,7 +449,7 @@ export default function App() {
                 onClick={() => startNewGame(d)}
                 className={`px-3 py-1.5 rounded-lg capitalize transition-all ${
                   difficulty === d
-                    ? 'bg-white text-indigo-600 shadow-sm'
+                    ? 'bg-indigo-600 text-white shadow-sm'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
@@ -469,14 +470,14 @@ export default function App() {
       </header>
 
       {/* Mobile difficulty pills */}
-      <div className="flex sm:hidden w-full items-center justify-center bg-white/80 p-1.5 rounded-xl shadow-sm border border-slate-100 mb-2 gap-1.5">
+      <div className="flex sm:hidden w-full items-center justify-center bg-white/90 p-1.5 rounded-xl shadow-sm border border-slate-100 mb-2 gap-1.5">
         {(['easy', 'medium', 'hard'] as Difficulty[]).map(d => (
           <button
             key={d}
             onClick={() => startNewGame(d)}
-            className={`flex-1 py-1 rounded-lg text-xs font-semibold capitalize transition-all ${
+            className={`flex-1 py-1.5 rounded-lg text-xs font-semibold capitalize transition-all ${
               difficulty === d
-                ? 'bg-indigo-600 text-white shadow-sm'
+                ? 'bg-indigo-600 text-white shadow-md'
                 : 'bg-slate-100 text-slate-600'
             }`}
           >
@@ -486,7 +487,7 @@ export default function App() {
       </div>
 
       {/* Game Status Bar */}
-      <div className="w-full flex items-center justify-between px-3.5 py-2 bg-white/60 backdrop-blur-sm rounded-xl mb-3 text-xs sm:text-sm font-semibold text-slate-700 shadow-sm border border-slate-100">
+      <div className="w-full flex items-center justify-between px-3.5 py-2 bg-white/70 backdrop-blur-sm rounded-xl mb-3 text-xs sm:text-sm font-semibold text-slate-700 shadow-sm border border-slate-100">
         <div className="flex items-center gap-1.5">
           <Clock className="w-4 h-4 text-indigo-500" />
           <span className="font-mono">{formatTime(timer)}</span>
@@ -499,7 +500,7 @@ export default function App() {
 
         <div className="flex items-center gap-1.5">
           <Award className="w-4 h-4 text-amber-500" />
-          <span className="hidden sm:inline">Best:</span>
+          <span className="hidden sm:inline">Best ({difficulty}):</span>
           <span className="font-mono">
             {stats.bestTimes[difficulty] !== null ? formatTime(stats.bestTimes[difficulty]!) : '--:--'}
           </span>
@@ -508,7 +509,7 @@ export default function App() {
 
       {/* Main Game Container */}
       <div className="relative flex flex-col lg:flex-row items-center justify-center gap-4 lg:gap-6 w-full max-w-4xl my-auto">
-        {/* Sudoku Board with CSS Grid + Gap technique */}
+        {/* Sudoku Board with CSS Grid background + gap technique for thin light lines */}
         <div className="relative">
           {/* Pause Blur Overlay */}
           {isPaused && (
@@ -527,12 +528,12 @@ export default function App() {
           )}
 
           <div 
-            className="grid grid-cols-9 bg-[#334155] rounded-2xl md:rounded-3xl overflow-hidden shadow-xl"
+            className="grid grid-cols-9 bg-[#cbd5e1] rounded-2xl md:rounded-3xl overflow-hidden shadow-2xl"
             style={{ 
               display: 'grid', 
               gridTemplateColumns: 'repeat(9, 1fr)', 
               gap: '1px', 
-              border: '3px solid #1e293b' 
+              border: '3px solid #0f172a' 
             }}
           >
             {board.map((row, rIdx) =>
@@ -549,8 +550,8 @@ export default function App() {
                 const isShaking = shakeCell && shakeCell[0] === rIdx && shakeCell[1] === cIdx;
                 const isError = val !== 0 && val !== solution[rIdx][cIdx];
 
-                const isSubgridRight = cIdx === 2 || cIdx === 5;
-                const isSubgridBottom = rIdx === 2 || rIdx === 5;
+                const isThickRight = cIdx === 2 || cIdx === 5;
+                const isThickBottom = rIdx === 2 || rIdx === 5;
 
                 return (
                   <div
@@ -558,8 +559,8 @@ export default function App() {
                     onClick={() => setSelectedCell([rIdx, cIdx])}
                     style={{
                       backgroundColor: '#ffffff',
-                      marginRight: isSubgridRight ? '2px' : '0px',
-                      marginBottom: isSubgridBottom ? '2px' : '0px'
+                      borderRight: isThickRight ? '3px solid #0f172a' : 'none',
+                      borderBottom: isThickBottom ? '3px solid #0f172a' : 'none'
                     }}
                     className={`
                       w-8 h-8 sm:w-11 sm:h-11 md:w-14 md:h-14 flex items-center justify-center text-base sm:text-xl font-bold cursor-pointer transition-colors relative

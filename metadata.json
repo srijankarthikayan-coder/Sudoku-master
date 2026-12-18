@@ -2,5 +2,7 @@
   "name": "Playful Sudoku Master",
   "description": "A delightful, feature-rich Sudoku web application with puzzle generator, difficulty levels, notes mode, timer, error tracker, and celebratory animations.",
   "requestFramePermissions": [],
-  "majorCapabilities": []
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
 }
