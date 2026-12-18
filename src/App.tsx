@@ -509,7 +509,7 @@ export default function App() {
 
       {/* Main Game Container */}
       <div className="relative flex flex-col lg:flex-row items-center justify-center gap-4 lg:gap-6 w-full max-w-4xl my-auto">
-        {/* Sudoku Board with CSS Grid background + gap technique for thin light lines */}
+        {/* Sudoku Board with gap: 0 and continuous cell borders */}
         <div className="relative">
           {/* Pause Blur Overlay */}
           {isPaused && (
@@ -528,12 +528,13 @@ export default function App() {
           )}
 
           <div 
-            className="grid grid-cols-9 bg-[#cbd5e1] rounded-2xl md:rounded-3xl overflow-hidden shadow-2xl"
+            className="grid grid-cols-9 rounded-2xl md:rounded-3xl overflow-hidden shadow-2xl bg-white"
             style={{ 
               display: 'grid', 
               gridTemplateColumns: 'repeat(9, 1fr)', 
-              gap: '1px', 
-              border: '3px solid #0f172a' 
+              gap: '0px', 
+              border: '3px solid #0f172a',
+              boxSizing: 'border-box'
             }}
           >
             {board.map((row, rIdx) =>
@@ -552,6 +553,22 @@ export default function App() {
 
                 const isThickRight = cIdx === 2 || cIdx === 5;
                 const isThickBottom = rIdx === 2 || rIdx === 5;
+                const isLastCol = cIdx === 8;
+                const isLastRow = rIdx === 8;
+
+                let borderRight = '1px solid #cbd5e1';
+                if (isThickRight) {
+                  borderRight = '3px solid #0f172a';
+                } else if (isLastCol) {
+                  borderRight = 'none';
+                }
+
+                let borderBottom = '1px solid #cbd5e1';
+                if (isThickBottom) {
+                  borderBottom = '3px solid #0f172a';
+                } else if (isLastRow) {
+                  borderBottom = 'none';
+                }
 
                 return (
                   <div
@@ -559,8 +576,9 @@ export default function App() {
                     onClick={() => setSelectedCell([rIdx, cIdx])}
                     style={{
                       backgroundColor: '#ffffff',
-                      borderRight: isThickRight ? '3px solid #0f172a' : 'none',
-                      borderBottom: isThickBottom ? '3px solid #0f172a' : 'none'
+                      boxSizing: 'border-box',
+                      borderRight,
+                      borderBottom
                     }}
                     className={`
                       w-8 h-8 sm:w-11 sm:h-11 md:w-14 md:h-14 flex items-center justify-center text-base sm:text-xl font-bold cursor-pointer transition-colors relative
